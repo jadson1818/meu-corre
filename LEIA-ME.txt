@@ -1,0 +1,12 @@
+COMO GERAR O APK (sem instalar nada no computador)
+
+1. Crie uma conta gratuita em github.com.
+2. Crie um repositorio novo (botao "New"), nome: meu-corre. Pode ser privado.
+3. Envie TODO o conteudo desta pasta para o repositorio, incluindo a pasta
+   oculta .github (botao "Add file" > "Upload files", arraste tudo).
+4. Abra a aba "Actions", escolha "Gerar APK" e toque em "Run workflow".
+5. Espere uns 5 a 10 minutos. Quando ficar verde, abra a execucao e baixe
+   "meu-corre-apk" na parte "Artifacts". Dentro do zip esta o app-debug.apk.
+6. No celular, abra o APK e permita "instalar apps desconhecidos" quando pedir.
+
+Os dados ficam salvos no aparelho. Use Relatorio > Gerar backup de vez em quando.
