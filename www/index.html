@@ -53,7 +53,7 @@ const TABS=[["home","📊","Painel"],["add","➕","Lançar"],["hist","🧾","His
 let S={tx:[],goal:0},view="home",form={t:"g"},delId=null,repMonth=null;
 try{const r=localStorage.getItem("meucorre");if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem("meucorre",JSON.stringify(S))}catch(e){}};
-S.plan=S.plan||{};S.ans=S.ans||[];S.sess=S.sess||[];
+S.plan=S.plan||{};S.ans=S.ans||[];S.sess=S.sess||[];if(S.run&&S.run.acc==null)S.run={s:S.run.s,acc:0,t:S.run.s};
 const $=s=>document.querySelector(s);
 const R=v=>(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -128,9 +128,13 @@ const fc=ms=>{const s=Math.floor(ms/1e3),p=n=>String(n).padStart(2,"0");return p
 const hm=ts=>new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 const DF=["Combustível","Alimentação","Aluguel do carro","Outros"];
 function rate(mm){const M=S.tx.filter(x=>x.d.startsWith(mm)),l=sum(gan(M),"v")-sum(des(M),"v"),km=sum(gan(M),"km"),h=sum(S.sess.filter(x=>x.d.startsWith(mm)),"ms");return `<div class="mut" style="margin-top:6px">Horas: <b>${fh(h)}</b> · Por hora: <b>${h>0?R(l/(h/36e5)):"—"}</b> · Por km: <b>${km>0?R(l/km):"—"}</b></div>`}
-function startJ(){S.run={s:Date.now()};save()}
-function endJ(){const e=Date.now(),s=S.run.s,d=iso(new Date(s));S.sess.push({id:e,d,s,e,ms:e-s});S.fin={id:e,d,ms:e-s};S.run=null;save()}
-function saveFin(){
+const el=()=>S.run?S.run.acc+(S.run.t?Date.now()-S.run.t:0):0;
+function startJ(){const n=Date.now();S.run={s:n,acc:0,t:n};save()}
+function pauseJ(){S.run.acc+=Date.now()-S.run.t;S.run.t=null;save()}
+function resumeJ(){S.run.t=Date.now();save()}
+function applyTime(){const h=$("#fh"),m=$("#fm");if(!h||!S.fin)return;const ms=((parseInt(h.value)||0)*60+(parseInt(m.value)||0))*6e4;const x=S.sess.find(y=>y.id===S.fin.id);if(x)x.ms=ms;S.fin.ms=ms}
+function endJ(){const e=Date.now(),s=S.run.s,d=iso(new Date(s)),ms=el();S.sess.push({id:e,d,s,e,ms});S.fin={id:e,d,ms};S.run=null;save()}
+function saveFin(){applyTime();
   const f=S.fin,ts=Date.now(),km=parseFloat($("#fkm").value)||0;
   const G=APPS.map((a,i)=>[a,parseFloat($("#g"+i).value)||0]).filter(x=>x[1]>0),X=DF.map((c,i)=>[c,parseFloat($("#x"+i).value)||0]).filter(x=>x[1]>0);
   if(km>0&&!G.length){$("#fmsg").textContent="Informe ao menos um ganho para registrar o km.";return}
@@ -140,8 +144,9 @@ function saveFin(){
   S.res={ms:f.ms,g:G.reduce((s,x)=>s+x[1],0),d:X.reduce((s,x)=>s+x[1],0),km,dt:f.d};S.fin=null;save();keep();
 }
 function jornada(){
-  if(S.run)return `<div class="card alert"><div class="mut">Jornada em andamento · início às ${hm(S.run.s)}</div><div class="big" id="tm">${fc(Date.now()-S.run.s)}</div><button class="full" data-end="1" style="background:var(--rd)">■ Encerrar jornada</button></div>`;
-  if(S.fin){const f=S.fin;return `<div class="card alert"><b>Jornada encerrada: ${fh(f.ms)}</b><div class="mut">${fd(f.d)} · as horas já foram registradas. Agora lance o resultado:</div>
+  if(S.run)return `<div class="card alert"><div class="mut">${S.run.t?"Jornada em andamento":"Jornada pausada"} · início às ${hm(S.run.s)}</div><div class="big" id="tm">${fc(el())}</div><div class="seg" style="margin-top:12px">${S.run.t?'<button data-pause="1">⏸ Pausar</button>':'<button data-resume="1">▶ Retomar</button>'}<button data-end="1" style="background:var(--rd);color:#fff;border-color:var(--rd)">■ Encerrar</button></div></div>`;
+  if(S.fin){const f=S.fin;return `<div class="card alert"><b>Jornada encerrada: ${fh(f.ms)}</b><div class="mut">${fd(f.d)} · as horas já foram registradas. Confira ou ajuste o tempo e lance o resultado:</div>
+  <label>Tempo trabalhado</label><div class="grid"><div><span class="mut">Horas</span><input id="fh" type="number" inputmode="numeric" value="${Math.floor(Math.round(f.ms/6e4)/60)}"></div><div><span class="mut">Minutos</span><input id="fm" type="number" inputmode="numeric" value="${Math.round(f.ms/6e4)%60}"></div></div>
   <label>Ganhos por app (R$)</label><div class="grid">${APPS.map((a,i)=>`<div><span class="mut">${a}</span><input id="g${i}" type="number" inputmode="decimal" placeholder="0,00"></div>`).join("")}</div>
   <label>Saídas (R$)</label><div class="grid">${DF.map((c,i)=>`<div><span class="mut">${c}</span><input id="x${i}" type="number" inputmode="decimal" placeholder="0,00"></div>`).join("")}</div>
   <label>Km rodados</label><input id="fkm" type="number" inputmode="decimal" placeholder="0">
@@ -151,7 +156,7 @@ function jornada(){
   const hoje=sum(S.sess.filter(x=>x.d===today()),"ms");
   return o+`<div class="card"><div class="mut">Jornada${hoje?` · hoje ${fh(hoje)}`:""}</div><button class="full" data-start="1" style="margin-top:8px">▶ Iniciar jornada</button></div>`;
 }
-setInterval(()=>{const e=$("#tm");if(e&&S.run)e.textContent=fc(Date.now()-S.run.s)},1000);
+setInterval(()=>{const e=$("#tm");if(e&&S.run)e.textContent=fc(el())},1000);
 function home(){const h=home0(),a=h.indexOf('</h1>')+5,i=h.indexOf('<div class="grid">');return h.slice(0,a)+jornada()+h.slice(a,i)+metaDia()+h.slice(i)+planner()}
 function add(){
   const g=form.t==="g",cats=g?APPS:DESP;
@@ -191,7 +196,7 @@ function render(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.start){startJ();keep()}else if(b.dataset.end){endJ();keep()}else if(b.dataset.fin){saveFin()}else if(b.dataset.skip){S.fin=null;save();keep()}else if(b.dataset.resok){S.res=null;save();keep()}else if(b.dataset.pd){togglePlan(b.dataset.pd);keep()}else if(b.dataset.pre){preset(b.dataset.pre);keep()}else if(b.dataset.pick){pick=b.dataset.pick;keep()}else if(b.dataset.ans){answer(b.dataset.ans,b.dataset.rm);keep()}else if(b.dataset.v){view=b.dataset.v;delId=null;render()}
+  if(b.dataset.start){startJ();keep()}else if(b.dataset.pause){pauseJ();keep()}else if(b.dataset.resume){resumeJ();keep()}else if(b.dataset.end){endJ();keep()}else if(b.dataset.fin){saveFin()}else if(b.dataset.skip){applyTime();S.fin=null;save();keep()}else if(b.dataset.resok){S.res=null;save();keep()}else if(b.dataset.pd){togglePlan(b.dataset.pd);keep()}else if(b.dataset.pre){preset(b.dataset.pre);keep()}else if(b.dataset.pick){pick=b.dataset.pick;keep()}else if(b.dataset.ans){answer(b.dataset.ans,b.dataset.rm);keep()}else if(b.dataset.v){view=b.dataset.v;delId=null;render()}
   else if(b.dataset.t){form.t=b.dataset.t;render()}
   else if(b.dataset.del){const id=+b.dataset.del;if(delId===id){S.tx=S.tx.filter(x=>x.id!==id);delId=null;save()}else delId=id;const y=scrollY;render();scrollTo(0,y)}
   else if(b.id==="sv"){
