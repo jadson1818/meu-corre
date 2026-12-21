@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu Corre</title>
+<meta name="claude:search" content="Aplicativo de controle financeiro para motoristas de aplicativo como Uber, 99, inDriver e Cabify. Permite lançar ganhos e despesas, cronometrar a jornada de trabalho, ver ganho por hora e por km, definir a meta mensal dividida em meta diária dinâmica conforme os dias de trabalho, acompanhar lucro, km rodados, meta mensal e relatórios por app e categoria. Visual simples e escuro ou claro, parecido com apps de gestão para motoristas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#14171f;--mut:#6b7280;--bd:#e3e6ec;--ac:#0f9d58;--ac2:#e0f5ea;--rd:#d93025;--rd2:#fde8e6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b22;--tx:#eef0f4;--mut:#9aa3b2;--bd:#2a2f3a;--ac:#3ddc84;--ac2:#14301f;--rd:#ff6b5e;--rd2:#3a1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b22;--tx:#eef0f4;--mut:#9aa3b2;--bd:#2a2f3a;--ac:#3ddc84;--ac2:#14301f;--rd:#ff6b5e;--rd2:#3a1a17;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px;display:flex;justify-content:space-between;align-items:center}
+h2{font-size:14px;color:var(--mut);margin:18px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:30px;font-weight:700}.pos{color:var(--ac)}.neg{color:var(--rd)}.mut{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .card{margin:0}.grid b{display:block;font-size:18px;margin-top:2px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.days{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}
+.days div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.days i{display:block;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;margin-bottom:4px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 14px;background:var(--ac);color:#fff;font-weight:600}
+.seg{display:flex;gap:8px}.seg button{flex:1;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.seg button.on.g{background:var(--ac2);border-color:var(--ac);color:var(--ac)}.seg button.on.d{background:var(--rd2);border-color:var(--rd);color:var(--rd)}
+.full{width:100%;margin-top:16px}.ghost{background:transparent;color:var(--mut);border:1px solid var(--bd);padding:8px 10px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.row .l{min-width:0}.row .l b{display:block}.row .l span{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mut);font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}nav button.on{color:var(--ac)}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.cal span{font-size:11px;color:var(--mut);text-align:center}
+.cal button{padding:10px 0;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500}
+.cal button.on{background:var(--ac2);color:var(--ac);border-color:var(--ac);font-weight:700}
+.cal button.x{background:var(--rd2);color:var(--rd);border-color:var(--rd)}
+.cal button.t{outline:2px solid var(--mut)}
+.alert{border-color:var(--ac)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const APPS=["Uber","99","inDriver","Cabify","Particular","Outro"];
+const DESP=["Combustível","Manutenção","Alimentação","Aluguel do carro","Lavagem","Multas e taxas","Outros"];
+const TABS=[["home","📊","Painel"],["add","➕","Lançar"],["hist","🧾","Histórico"],["rep","📈","Relatório"]];
+let S={tx:[],goal:0},view="home",form={t:"g"},delId=null,repMonth=null;
+try{const r=localStorage.getItem("meucorre");if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem("meucorre",JSON.stringify(S))}catch(e){}};
+S.plan=S.plan||{};S.ans=S.ans||[];S.sess=S.sess||[];if(S.run&&S.run.acc==null)S.run={s:S.run.s,acc:0,t:S.run.s};
+const $=s=>document.querySelector(s);
+const R=v=>(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0);
+const gan=a=>a.filter(x=>x.t==="g"),des=a=>a.filter(x=>x.t==="d");
+const grp=(a,k)=>{const o={};a.forEach(x=>o[x.c]=(o[x.c]||0)+x.v);return Object.entries(o).sort((p,q)=>q[1]-p[1])};
+const fd=s=>s.split("-").reverse().slice(0,2).join("/");
+
+function home0(){
+  const mo=today().slice(0,7),M=S.tx.filter(x=>x.d.startsWith(mo)),T=S.tx.filter(x=>x.d===today());
+  const g=sum(gan(M),"v"),d=sum(des(M),"v"),l=g-d,km=sum(gan(M),"km"),hrs=sum(S.sess.filter(x=>x.d.startsWith(mo())),"ms");
+  const tl=sum(gan(T),"v")-sum(des(T),"v");
+  const pct=S.goal>0?Math.min(100,Math.max(0,l/S.goal*100)):0;
+  const days=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=iso(dt);const v=sum(gan(S.tx.filter(x=>x.d===k)),"v");days.push([k,v,["D","S","T","Q","Q","S","S"][dt.getDay()]])}
+  const mx=Math.max(1,...days.map(x=>x[1]));
+  return `<h1>Meu Corre <span class="mut">${new Date().toLocaleDateString("pt-BR",{month:"long"})}</span></h1>
+  <div class="card"><div class="mut">Lucro líquido do mês</div><div class="big ${l<0?"neg":"pos"}">${R(l)}</div>
+  <div class="mut">Hoje: <b class="${tl<0?"neg":"pos"}">${R(tl)}</b></div></div>
+  <div class="grid"><div class="card"><span class="mut">Ganhos</span><b class="pos">${R(g)}</b></div>
+  <div class="card"><span class="mut">Despesas</span><b class="neg">${R(d)}</b></div>
+  <div class="card"><span class="mut">Km rodados</span><b>${km.toLocaleString("pt-BR")} km</b></div>
+  <div class="card"><span class="mut">Lucro por km</span><b>${km>0?R(l/km):"—"}</b></div>
+  <div class="card"><span class="mut">Horas trabalhadas</span><b>${fh(hrs)}</b></div>
+  <div class="card"><span class="mut">Lucro por hora</span><b>${hrs>0?R(l/(hrs/36e5)):"—"}</b></div></div>
+  <h2>Meta do mês</h2><div class="card"><label style="margin-top:0">Meta de lucro (R$)</label>
+  <input id="goal" type="number" inputmode="decimal" placeholder="Ex.: 4000" value="${S.goal||""}">
+  ${S.goal>0?`<div class="bar"><i style="width:${pct}%"></i></div><div class="mut" style="margin-top:6px">${pct.toFixed(0)}% da meta${l<S.goal?` · faltam ${R(S.goal-l)}`:" · meta batida 🎉"}</div>`:""}</div>
+  <h2>Ganhos dos últimos 7 dias</h2><div class="card"><div class="days">${days.map(x=>`<div><i style="height:${x[1]/mx*70}px"></i>${x[2]}</div>`).join("")}</div></div>`;
+}
+let pick=null;
+const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
+const mo=()=>today().slice(0,7);
+const plan=()=>S.plan[mo()]||[];
+const dim=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()+1,0).getDate()};
+const dstr=i=>mo()+"-"+String(i).padStart(2,"0");
+const prof=b=>S.tx.filter(x=>x.d.startsWith(mo())&&(!b||x.d<b)).reduce((s,x)=>s+(x.t==="g"?x.v:-x.v),0);
+const worked=d=>S.tx.some(x=>x.t==="g"&&x.d===d)||S.sess.some(x=>x.d===d);
+function togglePlan(d){const p=plan();S.plan[mo()]=p.includes(d)?p.filter(x=>x!==d):[...p,d].sort();save()}
+function preset(k){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t0=today(),out=plan().filter(d=>d<t0);for(let i=1;i<=dim();i++){const d=dstr(i),w=new Date(y,m,i).getDay();if(d>=t0&&(k==="all"||(k==="sat"&&w>0)||(k==="wk"&&w>0&&w<6)))out.push(d)}S.plan[mo()]=out;save()}
+function answer(d,rm){if(rm)S.plan[mo()]=plan().filter(x=>x!==rm);S.ans.push(d);pick=null;save()}
+function target(from){const left=plan().filter(d=>d>=from).length;return{left,t:left>0?Math.max(0,S.goal-prof(from))/left:0}}
+function metaDia(){
+  const t0=today(),P=plan();let out="";
+  const ex=[...new Set(S.tx.filter(x=>x.t==="g"&&x.d.startsWith(mo())&&x.d<=t0&&!P.includes(x.d)&&!S.ans.includes(x.d)).map(x=>x.d))].sort()[0];
+  if(ex){
+    const fut=P.filter(d=>d>t0);
+    out+=`<div class="card alert"><b>Dia extra trabalhado (${fd(ex)})</b><div class="mut" style="margin:4px 0 8px">Você trabalhou num dia que não estava planejado. O que prefere?</div>`;
+    if(pick===ex)out+=`<div class="mut">Qual dia de folga você quer tirar?</div><div class="chips">${fut.map(d=>`<button class="ghost" data-ans="${ex}" data-rm="${d}">${fd(d)}</button>`).join("")}</div>`;
+    else out+=`<div class="seg"><button data-ans="${ex}" data-rm="">Reduzir meta diária</button>${fut.length?`<button data-pick="${ex}">Tirar uma folga</button>`:""}</div>`;
+    out+=`</div>`;
+  }
+  if(!(S.goal>0))return out+`<div class="card"><b>Meta diária</b><div class="mut">Defina a meta do mês abaixo e marque seus dias de trabalho para ver a meta de cada dia.</div></div>`;
+  const rem=S.goal-prof(),next=P.find(d=>d>=t0),missed=P.filter(d=>d<t0&&!worked(d)).length;
+  const note=missed?`<div class="mut" style="margin-top:8px">Você faltou em ${missed} dia(s). A meta foi redistribuída nos dias restantes.</div>`:"";
+  if(rem<=0)return out+`<div class="card"><b>Meta do mês batida 🎉</b><div class="mut">Tudo que ganhar agora é lucro extra.</div></div>`;
+  if(!next)return out+`<div class="card"><b>Sem dias de trabalho restantes</b><div class="mut">Faltam ${R(rem)} para a meta. Marque mais dias no calendário abaixo.</div>${note}</div>`;
+  const r=target(next),T=S.tx.filter(x=>x.d===t0),tl=sum(gan(T),"v")-sum(des(T),"v");
+  if(next!==t0)return out+`<div class="card"><div class="mut">Hoje é folga · próximo dia de trabalho: ${fd(next)}</div><div class="big">${R(r.t)}</div><div class="mut">meta por dia · ${r.left} dia(s) restantes · faltam ${R(rem)} no mês</div>${note}</div>`;
+  const pc=r.t>0?Math.min(100,Math.max(0,tl/r.t*100)):100;
+  return out+`<div class="card"><div class="mut">Meta de hoje</div><div class="big">${R(r.t)}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="mut" style="margin-top:6px">${tl>=r.t?"Meta de hoje batida 🎉":`Hoje: ${R(tl)} · faltam ${R(r.t-tl)}`}</div><div class="mut" style="margin-top:4px">${r.left} dia(s) de trabalho restantes, contando hoje · faltam ${R(rem)} no mês</div>${note}</div>`;
+}
+function planner(){
+  const n=new Date(),first=new Date(n.getFullYear(),n.getMonth(),1).getDay(),P=plan(),t0=today();
+  let h=`<h2>Dias de trabalho</h2><div class="card"><div class="mut">Toque nos dias em que você vai trabalhar este mês.</div><div class="chips"><button class="ghost" data-pre="wk">Seg a Sex</button><button class="ghost" data-pre="sat">Seg a Sáb</button><button class="ghost" data-pre="all">Todos</button></div><div class="cal">`+["D","S","T","Q","Q","S","S"].map(x=>`<span>${x}</span>`).join("")+"<i></i>".repeat(first);
+  for(let i=1;i<=dim();i++){const d=dstr(i);let c=P.includes(d)?"on":"";if(P.includes(d)&&d<t0&&!worked(d))c="x";if(d===t0)c+=" t";h+=`<button class="${c}" data-pd="${d}">${i}</button>`}
+  return h+`</div><div class="mut" style="margin-top:10px">${P.length} dia(s) planejados · vermelho = faltou</div></div>`;
+}
+const fh=ms=>{const m=Math.round(ms/6e4);return Math.floor(m/60)+"h"+String(m%60).padStart(2,"0")};
+const fc=ms=>{const s=Math.floor(ms/1e3),p=n=>String(n).padStart(2,"0");return p(Math.floor(s/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60)};
+const hm=ts=>new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const DF=["Combustível","Alimentação","Aluguel do carro","Outros"];
+function rate(mm){const M=S.tx.filter(x=>x.d.startsWith(mm)),l=sum(gan(M),"v")-sum(des(M),"v"),km=sum(gan(M),"km"),h=sum(S.sess.filter(x=>x.d.startsWith(mm)),"ms");return `<div class="mut" style="margin-top:6px">Horas: <b>${fh(h)}</b> · Por hora: <b>${h>0?R(l/(h/36e5)):"—"}</b> · Por km: <b>${km>0?R(l/km):"—"}</b></div>`}
+const el=()=>S.run?S.run.acc+(S.run.t?Date.now()-S.run.t:0):0;
+function startJ(){const n=Date.now();S.run={s:n,acc:0,t:n};save()}
+function pauseJ(){S.run.acc+=Date.now()-S.run.t;S.run.t=null;save()}
+function resumeJ(){S.run.t=Date.now();save()}
+function applyTime(){const h=$("#fh"),m=$("#fm");if(!h||!S.fin)return;const ms=((parseInt(h.value)||0)*60+(parseInt(m.value)||0))*6e4;const x=S.sess.find(y=>y.id===S.fin.id);if(x)x.ms=ms;S.fin.ms=ms}
+function endJ(){const e=Date.now(),s=S.run.s,d=iso(new Date(s)),ms=el();S.sess.push({id:e,d,s,e,ms});S.fin={id:e,d,ms};S.run=null;save()}
+function saveFin(){applyTime();
+  const f=S.fin,ts=Date.now(),km=parseFloat($("#fkm").value)||0;
+  const G=APPS.map((a,i)=>[a,parseFloat($("#g"+i).value)||0]).filter(x=>x[1]>0),X=DF.map((c,i)=>[c,parseFloat($("#x"+i).value)||0]).filter(x=>x[1]>0);
+  if(km>0&&!G.length){$("#fmsg").textContent="Informe ao menos um ganho para registrar o km.";return}
+  if(!G.length&&!X.length){$("#fmsg").textContent="Preencha ao menos um valor, ou toque em Pular.";return}
+  G.forEach((x,i)=>S.tx.push({id:ts+i,t:"g",c:x[0],v:x[1],km:i?0:km,d:f.d,n:"Jornada"}));
+  X.forEach((x,i)=>S.tx.push({id:ts+50+i,t:"d",c:x[0],v:x[1],km:0,d:f.d,n:"Jornada"}));
+  S.res={ms:f.ms,g:G.reduce((s,x)=>s+x[1],0),d:X.reduce((s,x)=>s+x[1],0),km,dt:f.d};S.fin=null;save();keep();
+}
+function jornada(){
+  if(S.run)return `<div class="card alert"><div class="mut">${S.run.t?"Jornada em andamento":"Jornada pausada"} · início às ${hm(S.run.s)}</div><div class="big" id="tm">${fc(el())}</div><div class="seg" style="margin-top:12px">${S.run.t?'<button data-pause="1">⏸ Pausar</button>':'<button data-resume="1">▶ Retomar</button>'}<button data-end="1" style="background:var(--rd);color:#fff;border-color:var(--rd)">■ Encerrar</button></div></div>`;
+  if(S.fin){const f=S.fin;return `<div class="card alert"><b>Jornada encerrada: ${fh(f.ms)}</b><div class="mut">${fd(f.d)} · as horas já foram registradas. Confira ou ajuste o tempo e lance o resultado:</div>
+  <label>Tempo trabalhado</label><div class="grid"><div><span class="mut">Horas</span><input id="fh" type="number" inputmode="numeric" value="${Math.floor(Math.round(f.ms/6e4)/60)}"></div><div><span class="mut">Minutos</span><input id="fm" type="number" inputmode="numeric" value="${Math.round(f.ms/6e4)%60}"></div></div>
+  <label>Ganhos por app (R$)</label><div class="grid">${APPS.map((a,i)=>`<div><span class="mut">${a}</span><input id="g${i}" type="number" inputmode="decimal" placeholder="0,00"></div>`).join("")}</div>
+  <label>Saídas (R$)</label><div class="grid">${DF.map((c,i)=>`<div><span class="mut">${c}</span><input id="x${i}" type="number" inputmode="decimal" placeholder="0,00"></div>`).join("")}</div>
+  <label>Km rodados</label><input id="fkm" type="number" inputmode="decimal" placeholder="0">
+  <button class="full" data-fin="1">Salvar resultado</button><button class="ghost full" data-skip="1" style="margin-top:8px">Pular</button><div class="mut" id="fmsg" style="margin-top:8px"></div></div>`}
+  let o="";
+  if(S.res){const r=S.res,l=r.g-r.d,h=r.ms/36e5;o+=`<div class="card alert"><b>Resultado da jornada (${fd(r.dt)})</b><div class="grid" style="margin-top:8px"><div><span class="mut">Lucro</span><b class="${l<0?"neg":"pos"}">${R(l)}</b></div><div><span class="mut">Horas</span><b>${fh(r.ms)}</b></div><div><span class="mut">Por hora</span><b>${h>0?R(l/h):"—"}</b></div><div><span class="mut">Por km</span><b>${r.km>0?R(l/r.km):"—"}</b></div></div><button class="ghost full" data-resok="1">Ok</button></div>`}
+  const hoje=sum(S.sess.filter(x=>x.d===today()),"ms");
+  return o+`<div class="card"><div class="mut">Jornada${hoje?` · hoje ${fh(hoje)}`:""}</div><button class="full" data-start="1" style="margin-top:8px">▶ Iniciar jornada</button></div>`;
+}
+setInterval(()=>{const e=$("#tm");if(e&&S.run)e.textContent=fc(el())},1000);
+function home(){const h=home0(),a=h.indexOf('</h1>')+5,i=h.indexOf('<div class="grid">');return h.slice(0,a)+jornada()+h.slice(a,i)+metaDia()+h.slice(i)+planner()}
+function add(){
+  const g=form.t==="g",cats=g?APPS:DESP;
+  return `<h1>Novo lançamento</h1><div class="card">
+  <div class="seg"><button class="g ${g?"on":""}" data-t="g">＋ Ganho</button><button class="d ${!g?"on":""}" data-t="d">－ Despesa</button></div>
+  <label>${g?"App":"Categoria"}</label><select id="c">${cats.map(c=>`<option>${c}</option>`).join("")}</select>
+  <label>Valor (R$)</label><input id="v" type="number" inputmode="decimal" placeholder="0,00">
+  ${g?`<label>Km rodados (opcional)</label><input id="km" type="number" inputmode="decimal" placeholder="0">`:""}
+  <label>Data</label><input id="d" type="date" value="${today()}">
+  <label>Observação (opcional)</label><input id="n" type="text" maxlength="60">
+  <button class="full" id="sv">Salvar</button><div class="mut" id="msg" style="margin-top:8px"></div></div>`;
+}
+function hist(){
+  const L=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).slice(0,100);
+  if(!L.length)return `<h1>Histórico</h1><div class="empty">Nenhum lançamento ainda.<br>Toque em “Lançar” para começar.</div>`;
+  return `<h1>Histórico</h1><div class="card">${L.map(x=>`<div class="row"><div class="l"><b>${esc(x.c)}</b><span>${fd(x.d)}${x.km?` · ${x.km} km`:""}${x.n?` · ${esc(x.n)}`:""}</span></div>
+  <div style="text-align:right"><b class="${x.t==="g"?"pos":"neg"}">${x.t==="g"?"+":"−"}${R(x.v)}</b><button class="ghost" data-del="${x.id}">${delId===x.id?"Apagar?":"Excluir"}</button></div></div>`).join("")}</div>`;
+}
+function rep(){
+  const ms=[...new Set([today().slice(0,7),...S.tx.map(x=>x.d.slice(0,7))])].sort().reverse();
+  if(!repMonth||!ms.includes(repMonth))repMonth=ms[0];
+  const M=S.tx.filter(x=>x.d.startsWith(repMonth)),G=gan(M),D=des(M),g=sum(G,"v"),d=sum(D,"v");
+  const bars=(a,t)=>a.length?a.map(([c,v])=>`<div style="margin-bottom:10px"><div class="row" style="border:0;padding:0"><span>${esc(c)}</span><b>${R(v)}</b></div><div class="bar"><i style="width:${v/t*100}%;${t===g?"":"background:var(--rd)"}"></i></div></div>`).join(""):`<div class="mut">Sem dados.</div>`;
+  return `<h1>Relatório</h1><select id="rm">${ms.map(m=>`<option value="${m}" ${m===repMonth?"selected":""}>${m.split("-").reverse().join("/")}</option>`).join("")}</select>
+  <div class="card" style="margin-top:12px"><div class="grid"><div><span class="mut">Ganhos</span><b class="pos">${R(g)}</b></div><div><span class="mut">Despesas</span><b class="neg">${R(d)}</b></div></div>
+  <div class="mut" style="margin-top:10px">Lucro líquido: <b class="${g-d<0?"neg":"pos"}">${R(g-d)}</b></div>${rate(repMonth)}</div>
+  <h2>Ganhos por app</h2><div class="card">${bars(grp(G),g)}</div>
+  <h2>Despesas por categoria</h2><div class="card">${bars(grp(D),d)}</div>
+  <h2>Backup</h2><div class="card"><div class="mut">Copie o texto abaixo para guardar seus dados, ou cole um backup e toque em Restaurar.</div>
+  <textarea id="bk" rows="3" style="margin-top:8px"></textarea>
+  <div class="seg" style="margin-top:8px"><button id="ex">Gerar backup</button><button id="im">Restaurar</button></div><div class="mut" id="bm" style="margin-top:6px"></div></div>`;
+}
+function render(){
+  $("#m").innerHTML={home,add,hist,rep}[view]();
+  $("#nav").innerHTML=TABS.map(t=>`<button data-v="${t[0]}" class="${view===t[0]?"on":""}"><span>${t[1]}</span>${t[2]}</button>`).join("");
+  scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.start){startJ();keep()}else if(b.dataset.pause){pauseJ();keep()}else if(b.dataset.resume){resumeJ();keep()}else if(b.dataset.end){endJ();keep()}else if(b.dataset.fin){saveFin()}else if(b.dataset.skip){applyTime();S.fin=null;save();keep()}else if(b.dataset.resok){S.res=null;save();keep()}else if(b.dataset.pd){togglePlan(b.dataset.pd);keep()}else if(b.dataset.pre){preset(b.dataset.pre);keep()}else if(b.dataset.pick){pick=b.dataset.pick;keep()}else if(b.dataset.ans){answer(b.dataset.ans,b.dataset.rm);keep()}else if(b.dataset.v){view=b.dataset.v;delId=null;render()}
+  else if(b.dataset.t){form.t=b.dataset.t;render()}
+  else if(b.dataset.del){const id=+b.dataset.del;if(delId===id){S.tx=S.tx.filter(x=>x.id!==id);delId=null;save()}else delId=id;const y=scrollY;render();scrollTo(0,y)}
+  else if(b.id==="sv"){
+    const v=parseFloat($("#v").value);if(!(v>0)){$("#msg").textContent="Informe um valor válido.";return}
+    const km=form.t==="g"?parseFloat($("#km").value)||0:0;
+    S.tx.push({id:Date.now(),t:form.t,c:$("#c").value,v,km,d:$("#d").value||today(),n:$("#n").value.trim()});save();view="home";render()}
+  else if(b.id==="ex"){$("#bk").value=JSON.stringify(S);$("#bk").select();$("#bm").textContent="Copie o texto e guarde em local seguro."}
+  else if(b.id==="im"){try{const o=JSON.parse($("#bk").value);if(!Array.isArray(o.tx))throw 0;S={tx:o.tx,goal:+o.goal||0,plan:o.plan||{},ans:o.ans||[],sess:o.sess||[],run:null,fin:null,res:null};save();$("#bm").textContent="Backup restaurado.";setTimeout(render,700)}catch(x){$("#bm").textContent="Texto de backup inválido."}}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="goal"){S.goal=parseFloat(e.target.value)||0;save();render()}
+  if(e.target.id==="rm"){repMonth=e.target.value;render()}
+});
+render();
+</script>
+</body>
+</html>
