@@ -126,7 +126,7 @@ const fd=s=>s.split("-").reverse().slice(0,2).join("/");
 
 function home0(){
   const mo=today().slice(0,7),M=S.tx.filter(x=>x.d.startsWith(mo)),T=S.tx.filter(x=>x.d===today());
-  const g=sum(gan(M),"v"),d=sum(des(M),"v"),l=g-d,km=sum(gan(M),"km"),hrs=sum(S.sess.filter(x=>x.d.startsWith(mo())),"ms");
+  const g=sum(gan(M),"v"),d=sum(des(M),"v"),l=g-d,km=sum(gan(M),"km"),hrs=sum(S.sess.filter(x=>x.d.startsWith(mo)),"ms");
   const tl=sum(gan(T),"v")-sum(des(T),"v");
   const pct=S.goal>0?Math.min(100,Math.max(0,l/S.goal*100)):0;
   const days=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=iso(dt);const v=sum(gan(S.tx.filter(x=>x.d===k)),"v");days.push([k,v,["D","S","T","Q","Q","S","S"][dt.getDay()]])}
