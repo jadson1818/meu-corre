@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verificar chave de assinatura
+        run: test -f meucorre.keystore || (echo "Falta o arquivo meucorre.keystore na raiz do repositorio" && exit 1)
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -17,6 +19,24 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Assinatura fixa e versao
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file(System.getenv("GITHUB_WORKSPACE") + "/meucorre.keystore")
+                      storePassword "meucorre123"
+                      keyAlias "meucorre"
+                      keyPassword "meucorre123"
+                  }
+              }
+              defaultConfig {
+                  versionCode ${{ github.run_number }}
+                  versionName "1.0.${{ github.run_number }}"
+              }
+          }
+          EOF
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
